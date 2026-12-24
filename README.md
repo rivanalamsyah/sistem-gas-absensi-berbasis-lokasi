@@ -20,11 +20,12 @@ Aplikasi web manajemen kehadiran karyawan berbasis lokasi (*geofencing* GPS) dan
 
 ## 2. Tech Stack
 
-- **Backend:** Google Apps Script (V8 Runtime, `executeAs: "USER_DEPLOYING"`)
+- **Frontend Hosting:** Firebase Hosting (HTTPS, SSL otomatis, CDN global, custom domain `absensi.namadomain.com`), HTML5, CSS3 (Light Mode Only), Vanilla JavaScript, Leaflet Map
+- **API Gateway (Opsional Blaze Plan):** Firebase Cloud Functions v2 (`gateway/index.js`) untuk menyembunyikan URL GAS, mengunci CORS custom domain, dan verifikasi Firebase Auth ID Token
+- **Backend Core:** Google Apps Script (V8 Runtime, `doPost(e)` + `ContentService` JSON)
 - **Database Operasional:** Google Sheets (15 tabel ternormalisasi dengan UUID v4 PK)
 - **Penyimpanan Media & Backup:** Google Drive (terisolasi & privat)
-- **Frontend:** HTML5, CSS3 (Light Mode Only), Vanilla JavaScript via GAS `HtmlService`, Leaflet Map
-- **Pengelolaan Source Code & Testing:** Google `clasp` (`rootDir: "src"`), Node.js `node:test` + GAS Runtime Mock
+- **Pengelolaan Source Code & Testing:** Google `clasp` (`backend/src`), Firebase CLI, Node.js `node:test` + GAS Runtime Mock
 
 ---
 
@@ -51,18 +52,23 @@ Browser (Desktop / Tablet / Smartphone)
 
 ## 5. Instalasi, Konfigurasi & Deployment
 
-1. **Siapkan Spreadsheet & Drive Folder:** Buat 1 Google Spreadsheet kosong dan 1 folder root Google Drive dalam status **Private**.
-2. **Autentikasi & Push via `clasp`:**
+1. **Siapkan Sumber Daya Google Workspace & Firebase:**
+   - Buat 1 Google Spreadsheet kosong & 1 folder root Google Drive (**Private**).
+   - Salin `.firebaserc.example` menjadi `.firebaserc` dan isi project ID Firebase (`development` & `production`).
+2. **Deploy Backend Google Apps Script (`backend/`):**
    ```powershell
+   cd backend
    clasp login
-   clasp create --type webapp --title "Nusantara Presence" --rootDir ./src
+   clasp create --type webapp --title "Nusantara Presence Backend" --rootDir ./src
    clasp push
    ```
-3. **Atur Script Properties** di editor GAS (`SPREADSHEET_ID`, `DRIVE_ROOT_FOLDER_ID`, `HMAC_SECRET`, `PASSWORD_PEPPER`, dan opsional `INITIAL_ADMIN_PASSWORD`).
-4. **Jalankan Inisialisasi Database:** Eksekusi fungsi `setupDatabaseAndSeed()` sekali dari editor GAS.
-5. **Deploy Web App & Pasang Triggers:** Deploy sebagai Web App (`Execute as: Me`, `Who has access: Anyone`) lalu pasang trigger harian `scheduledDailyBackup` dan bulanan `scheduledMonthlyRetention`.
-
-Panduan lengkap tersedia pada [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) dan [USER_GUIDE.md](docs/USER_GUIDE.md).
+   - Atur `ScriptProperties` (`SPREADSHEET_ID`, `DRIVE_ROOT_FOLDER_ID`, `HMAC_SECRET`, `PASSWORD_PEPPER`, dan `GATEWAY_SECRET` + `REQUIRE_GATEWAY_SECRET=true` jika memakai Mode 2 Gateway).
+   - Jalankan `setupDatabaseAndSeed()`, pasang trigger harian/bulanan, lalu deploy Web App (`Execute as: Me`, `Who has access: Anyone`).
+3. **Deploy Frontend ke Firebase Hosting (dan Optional Cloud Function Gateway):**
+   - Buat `.env.production` dari `.env.production.example` dan jalankan `npm run frontend:env:prod`.
+   - **Mode 1 (Spark Plan — Direct GAS Simple Request):** `firebase use production` lalu `npm run deploy:hosting`.
+   - **Mode 2 (Blaze Plan — Custom Domain `/api/**` via Cloud Function Gateway):** Setel secrets `GAS_WEBAPP_URL` dan `GATEWAY_SECRET` di Firebase Secret Manager, lalu jalankan `npm run deploy:gateway`.
+4. **Hubungkan Custom Domain (`absensi.namadomain.com`):** Ikuti panduan DNS TXT/A/CNAME dan HTTPS SSL pada [FIREBASE_HOSTING_AND_DOMAIN.md](docs/FIREBASE_HOSTING_AND_DOMAIN.md).
 
 ---
 
@@ -87,6 +93,7 @@ npm test
 ## 8. Indeks Dokumentasi Teknis (`docs/`)
 
 1. [SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) — Arsitektur sistem, strategi performa, dan struktur folder modular.
+2. [FIREBASE_HOSTING_AND_DOMAIN.md](docs/FIREBASE_HOSTING_AND_DOMAIN.md) — Arsitektur hybrid Firebase Hosting + GAS, evaluasi CORS/redirect, custom domain & DNS, serta pengelolaan environment.
 2. [DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) — Skema 15 tabel Google Sheets berbasis UUID, ERD, dan struktur folder Drive.
 3. [USER_ROLES.md](docs/USER_ROLES.md) — Kebijakan ketat 2 role (`ADMIN` & `EMPLOYEE`), matriks izin, dan aturan kepemilikan data.
 4. [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) — Kontrak gateway RPC `apiDispatch`, envelope, dan daftar endpoint.

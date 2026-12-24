@@ -21,23 +21,21 @@ Sebelum melakukan deployment, siapkan dua sumber daya berikut menggunakan **satu
 
 ---
 
-## 2. Pengaturan `clasp` & Push Kode ke Google Apps Script
+## 2. Pengaturan `clasp` & Push Backend ke Google Apps Script
 
 1. Aktifkan **Google Apps Script API** di [script.google.com/home/usersettings](https://script.google.com/home/usersettings).
-2. Login `clasp` dari terminal lokal:
+2. Masuk ke direktori `backend/`, login `clasp`, lalu buat proyek GAS:
    ```powershell
+   cd backend
    clasp login
+   clasp create --type webapp --title "Nusantara Presence - Backend API" --rootDir ./src
    ```
-3. Buat proyek GAS baru (atau hubungkan ke `scriptId` yang sudah ada melalui `.clasp.json`, jangan pernah commit `.clasp.json`):
-   ```powershell
-   clasp create --type webapp --title "Nusantara Presence - Attendance System" --rootDir ./src
-   ```
-4. Verifikasi manifest [appsscript.json](file:///d:/PROJECT%20RIVAN/sistem-gas-absensi-berbasis-lokasi/src/appsscript.json):
+3. Verifikasi manifest [appsscript.json](file:///d:/PROJECT%20RIVAN/sistem-gas-absensi-berbasis-lokasi/backend/src/appsscript.json):
    - `timeZone`: `"Asia/Jakarta"`
    - `runtimeVersion`: `"V8"`
    - `webapp.executeAs`: `"USER_DEPLOYING"`
-   - `webapp.access`: `"ANYONE_ANONYMOUS"` *(melindungi spreadsheet dengan otoritas pemilik skrip sementara login dikontrol oleh `AuthService` aplikasi)*
-5. Unggah kode sumber (`src/`):
+   - `webapp.access`: `"ANYONE_ANONYMOUS"` *(backend hanya menerima JSON POST di `doPost(e)`, tanpa menyajikan HTML UI)*
+4. Unggah kode backend (`backend/src/`):
    ```powershell
    clasp push
    ```
@@ -55,6 +53,8 @@ Buka editor Google Apps Script (`clasp open-script`) → **Project Settings (iko
 | `HMAC_SECRET` | String acak 64 karakter hex (`openssl rand -hex 32`) | Rahasia penandatangan token sesi |
 | `PASSWORD_PEPPER` | String acak 32+ karakter hex (`openssl rand -hex 16`) | Rahasia hashing sandi; **jangan diubah setelah ada user** |
 | `INITIAL_ADMIN_PASSWORD` | Kata sandi kuat minimal 12 karakter (opsional) | Dipakai 1x oleh `setupDatabaseAndSeed()`; hapus property ini setelah seed selesai |
+| `REQUIRE_GATEWAY_SECRET` | `true` (Mode 2 Gateway) atau `false` (Mode 1 Direct GAS) | Memaksa seluruh `doPost` membawa `GATEWAY_SECRET` yang sah |
+| `GATEWAY_SECRET` | String acak 64 karakter hex (wajib jika Mode 2) | Rahasia server-to-server antara Cloud Function `gateway/` dan GAS |
 | `ENV_MODE` | `production` | Mode lingkungan berjalan |
 
 > **Peringatan Keamanan:** Jangan pernah memasukkan nilai `ScriptProperties` ke dalam kode sumber, `Settings` sheet, maupun repositori Git.
@@ -90,6 +90,17 @@ Buka editor Google Apps Script (`clasp open-script`) → **Project Settings (iko
 Di editor GAS → **Triggers (ikon jam)** → **Add Trigger**:
 1. **Backup Harian:** Fungsi `scheduledDailyBackup` → *Time-driven* → *Day timer* → `01:00 – 02:00` WIB.
 2. **Retensi & Arsip Bulanan:** Fungsi `scheduledMonthlyRetention` → *Time-driven* → *Month timer* → tanggal `1`, `02:00 – 03:00` WIB.
+
+### 5.3 Deployment Frontend ke Firebase Hosting & Custom Domain
+Setelah backend GAS di-deploy dan menghasilkan Web App URL (`https://script.google.com/macros/s/<DEPLOY_ID>/exec`):
+1. Salin `.firebaserc.example` menjadi `.firebaserc` dan isi project ID Firebase Anda (`development` / `production`).
+2. **Mode 1 (Spark Plan — `GAS_DIRECT`):**
+   - Salin `.env.production.example` menjadi `.env.production`, isi `TRANSPORT_MODE=GAS_DIRECT` dan `API_ENDPOINT=<GAS_WEBAPP_URL>`.
+   - Jalankan `npm run frontend:env:prod`, lalu `firebase use production` dan `npm run deploy:hosting`.
+3. **Mode 2 (Blaze Plan — `GATEWAY` via Cloud Functions, URL GAS tersembunyi):**
+   - Tetapkan `REQUIRE_GATEWAY_SECRET=true` dan `GATEWAY_SECRET` pada `ScriptProperties` GAS.
+   - Masuk ke `gateway/`, instal dependensi (`npm install`), atur secret Cloud Functions (`firebase functions:secrets:set GAS_WEBAPP_URL` dan `GATEWAY_SECRET`), dan jalankan `npm run deploy:gateway`.
+4. Hubungkan custom domain (`absensi.namadomain.com`) sesuai panduan lengkap DNS dan SSL di [FIREBASE_HOSTING_AND_DOMAIN.md](docs/FIREBASE_HOSTING_AND_DOMAIN.md).
 
 ---
 

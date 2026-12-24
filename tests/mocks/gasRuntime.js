@@ -284,6 +284,18 @@ function createGasContext(options = {}) {
       },
       createHtmlOutputFromFile: () => ({ getContent: () => '' })
     },
+    ContentService: {
+      MimeType: { JSON: 'JSON', TEXT: 'TEXT' },
+      createTextOutput: (txt) => {
+        let mime = 'TEXT';
+        const out = {
+          setMimeType: (m) => { mime = m; return out; },
+          getContent: () => String(txt),
+          getMimeType: () => mime
+        };
+        return out;
+      }
+    },
     Utilities: {
       Charset: { UTF_8: 'UTF-8' },
       DigestAlgorithm: { SHA_256: 'SHA_256' },
@@ -321,7 +333,7 @@ function createGasContext(options = {}) {
 
   vm.createContext(sandbox);
 
-  const srcRoot = path.resolve(__dirname, '..', '..', 'src');
+  const srcRoot = path.resolve(__dirname, '..', '..', 'backend', 'src');
   const gsFiles = [
     'backend/config/AppConfig.gs',
     'backend/config/SheetSchema.gs',

@@ -1,0 +1,13 @@
+firebase.json
+firebase.gateway.json
+.firebaserc
+.firebaserc.example
+**/.*
+**/node_modules/**
+backend/**
+docs/**
+tests/**
+scripts/**
+gateway/**
+package.json
+README.md

@@ -1,11 +1,15 @@
-# Konfigurasi lokal clasp & kredensial (jangan pernah commit)
+# Konfigurasi lokal & rahasia (jangan pernah commit)
 .clasp.json
+backend/.clasp.json
 .clasprc.json
+.firebaserc
 .env
 .env.*
+.firebase/
 
 # Node.js & pengujian lokal
 node_modules/
+gateway/node_modules/
 coverage/
 npm-debug.log*
 
