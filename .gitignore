@@ -1,0 +1,17 @@
+# Konfigurasi lokal clasp & kredensial (jangan pernah commit)
+.clasp.json
+.clasprc.json
+.env
+.env.*
+
+# Node.js & pengujian lokal
+node_modules/
+coverage/
+npm-debug.log*
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

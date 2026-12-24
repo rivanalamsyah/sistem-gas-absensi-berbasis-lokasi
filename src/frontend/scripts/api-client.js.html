@@ -1,0 +1,61 @@
+<script>
+  /**
+   * API Client Terpadu untuk Google Apps Script Web App (`google.script.run.apiDispatch`)
+   */
+  window.ApiClient = (function () {
+    function generateIdempotencyKey() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = (Math.random() * 16) | 0;
+        var v = c === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    }
+
+    function call(action, payload) {
+      const token = AppState.state.token;
+      if (!window.google || !google.script || !google.script.run) {
+        return Promise.resolve({
+          success: false,
+          data: null,
+          meta: { correlationId: null, serverTime: new Date().toISOString() },
+          error: {
+            code: 'TRANSPORT_UNAVAILABLE',
+            message: 'Koneksi ke Google Apps Script (google.script.run) tidak tersedia di lingkungan ini. Buka aplikasi melalui URL Web App Google Apps Script yang telah di-deploy.'
+          }
+        });
+      }
+
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.error && res.error.code === 'UNAUTHORIZED' && action !== 'auth.login') {
+              AppState.clearAuth();
+              AppRouter.renderShell();
+            }
+            resolve(res);
+          })
+          .withFailureHandler((err) => {
+            reject(new Error((err && err.message) || 'Gagal menghubungi server Google Apps Script.'));
+          })
+          .apiDispatch({
+            action,
+            token,
+            payload: payload || {},
+            clientMeta: {
+              platform: navigator.platform || 'Web',
+              viewport: `${window.innerWidth}x${window.innerHeight}`
+            }
+          });
+      });
+    }
+
+    return {
+      call,
+      generateIdempotencyKey,
+      isMockMode: () => false
+    };
+  })();
+</script>

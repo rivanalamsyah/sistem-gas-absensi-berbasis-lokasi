@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nusantara Presence — Employee Attendance Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <?!= include('frontend/styles/tokens.css') ?>
+  <?!= include('frontend/styles/layout.css') ?>
+  <?!= include('frontend/styles/components.css') ?>
+</head>
+<body>
+  <!-- Auth Shell (Login) -->
+  <main id="auth-shell" class="auth-shell"></main>
+
+  <!-- Main Authenticated App Shell -->
+  <div id="app-shell" class="app-shell app-hidden">
+    <?!= include('frontend/components/sidebar-desktop') ?>
+
+    <div class="app-main-wrapper">
+      <?!= include('frontend/components/shell-header') ?>
+      <main class="app-content" id="page-outlet"></main>
+    </div>
+
+    <?!= include('frontend/components/nav-mobile') ?>
+  </div>
+
+  <!-- Overlays: Modal, Confirmation, Bottom Sheet & Toast -->
+  <div id="modal-root" class="app-hidden"></div>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Modular Frontend Scripts -->
+  <?!= include('frontend/scripts/icons.js') ?>
+  <?!= include('frontend/scripts/ui.js') ?>
+  <?!= include('frontend/scripts/state.js') ?>
+  <?!= include('frontend/scripts/geo-camera.js') ?>
+  <?!= include('frontend/scripts/map-view.js') ?>
+  <?!= include('frontend/scripts/api-client.js') ?>
+  <?!= include('frontend/scripts/views-auth.js') ?>
+  <?!= include('frontend/scripts/views-employee.js') ?>
+  <?!= include('frontend/scripts/views-admin-dashboard.js') ?>
+  <?!= include('frontend/scripts/views-admin-master.js') ?>
+  <?!= include('frontend/scripts/views-admin-approvals.js') ?>
+  <?!= include('frontend/scripts/router.js') ?>
+
+  <script>
+    (function bootstrap() {
+      // Render static chrome icons
+      const logoSlot = document.getElementById('sidebar-logo-slot');
+      if (logoSlot) logoSlot.innerHTML = AppIcons.get('logo', 20);
+      const menuBtn = document.getElementById('header-menu-btn');
+      if (menuBtn) {
+        menuBtn.innerHTML = AppIcons.get('menu', 20);
+        menuBtn.onclick = AppRouter.openTabletSidebar;
+      }
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (backdrop) backdrop.onclick = AppRouter.closeTabletSidebar;
+
+      // Live Clock WIB
+      function updateClock() {
+        const el = document.getElementById('header-clock-text');
+        if (!el) return;
+        const now = new Date();
+        el.textContent = now.toLocaleTimeString('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }) + ' WIB';
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Header & Sidebar Quick Actions
+      document.getElementById('sidebar-pwd-btn').onclick = ViewsAuth.openChangePasswordModal;
+      document.getElementById('sidebar-logout-btn').onclick = ViewsAuth.handleLogout;
+      document.getElementById('header-user-chip').onclick = () => {
+        UI.openModal({
+          size: 'sm',
+          title: 'Informasi Akun Aktif',
+          bodyHtml: `
+            <div class="stack-md">
+              <div class="row-between"><span class="text-muted">Nama Lengkap</span><strong>${UI.escapeHtml(AppState.state.session?.fullName)}</strong></div>
+              <div class="row-between"><span class="text-muted">NIK</span><strong>${UI.escapeHtml(AppState.state.session?.employeeCode)}</strong></div>
+              <div class="row-between"><span class="text-muted">Departemen</span><span>${UI.escapeHtml(AppState.state.session?.departmentName)}</span></div>
+              <div class="row-between"><span class="text-muted">Role Akses</span>${UI.statusBadge(AppState.state.session?.roleCode)}</div>
+            </div>
+          `,
+          footerHtml: `
+            <button type="button" class="btn btn-outline" id="acc-pwd-btn">Ubah Sandi</button>
+            <button type="button" class="btn btn-danger" id="acc-out-btn">Keluar</button>
+          `,
+          onMount: (root, close) => {
+            root.querySelector('#acc-pwd-btn').onclick = () => { close(); ViewsAuth.openChangePasswordModal(); };
+            root.querySelector('#acc-out-btn').onclick = () => { close(); ViewsAuth.handleLogout(); };
+          }
+        });
+      };
+
+      // Restore session if token exists (or render Login)
+      (async function restore() {
+        if (AppState.state.token) {
+          const res = await ApiClient.call('auth.getSession');
+          if (res.success && res.data && res.data.session) {
+            AppState.setSession(res.data.session);
+          } else {
+            AppState.clearAuth();
+          }
+        }
+        AppRouter.renderShell();
+      })();
+    })();
+  </script>
+</body>
+</html>

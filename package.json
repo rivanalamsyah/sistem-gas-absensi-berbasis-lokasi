@@ -1,0 +1,17 @@
+{
+  "name": "sistem-gas-absensi-berbasis-lokasi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Employee Attendance Management System berbasis Google Apps Script, Google Sheets, dan Google Drive",
+  "scripts": {
+    "preview": "node scripts/preview-server.js",
+    "test": "node --test tests/unit/utils.test.js tests/integration/backendFlow.test.js tests/integration/scaleAndSecurity.test.js",
+    "clasp:status": "clasp status",
+    "clasp:push": "clasp push",
+    "clasp:pull": "clasp pull",
+    "clasp:open": "clasp open-script"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

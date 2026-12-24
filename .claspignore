@@ -1,0 +1,11 @@
+**/.gitkeep
+**/*.md
+docs/**
+scripts/**
+tests/**
+node_modules/**
+coverage/**
+package.json
+package-lock.json
+.gitignore
+.clasp.json.example

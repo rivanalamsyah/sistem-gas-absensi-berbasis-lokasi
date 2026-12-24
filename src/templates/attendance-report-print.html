@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Laporan Kehadiran Karyawan</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; color: #0F172A; margin: 24px; font-size: 11px; }
+    .header { border-bottom: 2px solid #1D4ED8; padding-bottom: 10px; margin-bottom: 14px; }
+    h1 { font-size: 16px; margin: 0 0 4px; color: #0F172A; }
+    .meta { color: #64748B; font-size: 10.5px; }
+    .summary-row { display: flex; gap: 12px; margin-bottom: 14px; }
+    .summary-box { border: 1px solid #CBD5E1; background: #F8FAFC; padding: 8px 12px; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #CBD5E1; padding: 6px 8px; text-align: left; }
+    th { background: #EFF6FF; color: #1D4ED8; font-weight: bold; font-size: 10px; text-transform: uppercase; }
+    .num { text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><?= companyName ?></h1>
+    <div class="meta">Laporan Kehadiran Karyawan &bull; Periode: <?= period ?></div>
+  </div>
+  <div class="meta" style="margin-bottom:10px;">
+    Total Karyawan: <strong><?= analytics.totalEmployees ?></strong> &bull;
+    Total Hadir: <strong><?= analytics.totalPresent ?></strong> &bull;
+    Terlambat: <strong><?= analytics.totalLate ?></strong> &bull;
+    Izin: <strong><?= analytics.totalPermit ?></strong> &bull;
+    Sakit: <strong><?= analytics.totalSick ?></strong> &bull;
+    Cuti: <strong><?= analytics.totalAnnualLeave ?></strong> &bull;
+    Alpha: <strong><?= analytics.totalAbsent ?></strong>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>NIK</th><th>Nama</th><th>Departemen</th><th>Kantor</th>
+        <th class="num">Kerja</th><th class="num">Hadir</th><th class="num">Telat</th>
+        <th class="num">Izin</th><th class="num">Sakit</th><th class="num">Cuti</th>
+        <th class="num">Alpha</th><th class="num">Jam</th>
+      </tr>
+    </thead>
+    <tbody>
+      <? for (var i = 0; i < items.length; i++) { var r = items[i]; ?>
+        <tr>
+          <td><?= r.employeeCode ?></td>
+          <td><?= r.fullName ?></td>
+          <td><?= r.departmentName ?></td>
+          <td><?= r.officeName ?></td>
+          <td class="num"><?= r.workDays ?></td>
+          <td class="num"><?= r.presentDays ?></td>
+          <td class="num"><?= r.lateDays ?> (<?= r.lateMinutes ?>m)</td>
+          <td class="num"><?= r.permitDays ?></td>
+          <td class="num"><?= r.sickDays ?></td>
+          <td class="num"><?= r.annualLeaveDays ?></td>
+          <td class="num"><?= r.absentDays ?></td>
+          <td class="num"><?= r.totalWorkHours ?>j</td>
+        </tr>
+      <? } ?>
+    </tbody>
+  </table>
+</body>
+</html>
