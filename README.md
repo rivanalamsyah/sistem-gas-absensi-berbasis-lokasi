@@ -267,6 +267,8 @@ Seluruh berkas dibuat dengan izin `DriveApp.Access.PRIVATE` dan `DriveApp.Permis
 
 ## 10. Panduan Instalasi & Konfigurasi dari Awal
 
+> **Panduan Cepat Step-by-Step:** Untuk daftar persiapan lengkap dari nol (Firebase, Google Sheets, Drive, `clasp`, `ScriptProperties`, DNS, hingga pengaturan awal di Dashboard Admin), lihat **[CHECKLIST_PERSIAPAN_DAN_SETUP.md](docs/CHECKLIST_PERSIAPAN_DAN_SETUP.md)**.
+
 ### 10.1 Prasyarat Perangkat Lunak
 - **Node.js `>= 20.0.0`** dan **npm**
 - **Google `clasp`** (`npm install -g @google/clasp`) dengan **Google Apps Script API** diaktifkan pada [script.google.com/home/usersettings](https://script.google.com/home/usersettings)
@@ -443,6 +445,7 @@ Setelah berhasil login ke dashboard Admin menggunakan akun awal `admin@perusahaa
 6. [SECURITY.md](docs/SECURITY.md) — *Threat model*, manajemen rahasia `ScriptProperties`, kriptografi sandi/sesi, dan pencegahan manipulasi.
 7. [SECURITY_AUDIT_REPORT.md](docs/SECURITY_AUDIT_REPORT.md) — Hasil audit keamanan, perbaikan, hasil uji skala 150 karyawan, dan syarat Go-Live.
 8. [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) — Panduan langkah demi langkah deploy `clasp`, `ScriptProperties`, triggers, Firebase Hosting, dan pemulihan backup.
+9. [CHECKLIST_PERSIAPAN_DAN_SETUP.md](docs/CHECKLIST_PERSIAPAN_DAN_SETUP.md) — Daftar persiapan lengkap & panduan *step-by-step* dari nol (Firebase, Sheets, Drive, DNS, hingga setting awal aplikasi).
 9. [USER_GUIDE.md](docs/USER_GUIDE.md) — Panduan operasional sehari-hari untuk Administrator dan Karyawan.
 10. [DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md) — Panduan setup developer lokal, konvensi kode GAS V8, dan pengujian mock.
 11. [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) — Peta jalan pengembangan bertahap Fase 0–7.
